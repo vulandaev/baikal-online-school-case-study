@@ -4,7 +4,7 @@
 
 https://github.com/user-attachments/assets/6cbdc009-6b2d-452c-9d75-d1248bed1cae
 
-No sound. [Download the video](https://github.com/vulandaev/baikal-academy-case-study/raw/main/media/walkthrough-720p.mp4) (MP4, 1280 × 720, 3 MB) if it doesn't play here.
+Silent demo · 77 seconds. If playback fails, refresh the page or [download the video](https://github.com/vulandaev/baikal-online-school-case-study/raw/main/media/walkthrough-720p.mp4) (MP4, 3 MB).
 
 <details open>
 <summary>Text version</summary>
