@@ -2,11 +2,12 @@
 
 [Back to the case study](README.md)
 
-[![Video poster: a solved exercise from the mini-lesson with a play button](media/walkthrough-poster.webp)](media/walkthrough-720p.mp4)
+https://github.com/user-attachments/assets/6cbdc009-6b2d-452c-9d75-d1248bed1cae
 
-[Open the video](media/walkthrough-720p.mp4) (77 seconds, 1280 × 720, MP4, no sound). If your browser doesn't play it on GitHub, download the file or read the text version below.
+No sound. [Download the video](https://github.com/vulandaev/baikal-academy-case-study/raw/main/media/walkthrough-720p.mp4) (MP4, 1280 × 720, 3 MB) if it doesn't play here.
 
-## Text version
+<details open>
+<summary>Text version</summary>
 
 | Time | On screen |
 |---|---|
@@ -17,6 +18,8 @@
 | 0:40 | The same request appears in the staff workspace, followed by a week of scheduled lessons. |
 | 0:52 | An illustrated example shows two identical payment notifications. The first changes the balance from 2 lessons to 6. The second changes nothing. |
 | 1:04 | The lesson explanation returns, then the address: baikalstudy.ru. |
+
+</details>
 
 ## How it was made
 

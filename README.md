@@ -5,15 +5,34 @@
 
 I built this platform for my mother, who teaches Russian. Families can try a lesson, compare prices, and request a consultation in English or Russian. The platform also supports enrollment, scheduling, attendance tracking, and prepaid lesson management through dedicated teacher and administrator dashboards.
 
-**[Try the mini-lesson](https://baikalstudy.ru/?lang=en#lesson)** · [Watch the 77-second walkthrough](media/walkthrough-720p.mp4) (silent MP4, 3 MB) · [Run the code example](examples/lesson-credit/README.md)
+**[Try the mini-lesson](https://baikalstudy.ru/?lang=en#lesson)** · [Run the code example](examples/lesson-credit/README.md) · [View screenshots](GALLERY.md)
 
-**What happens if four payment notifications arrive at once?** In a local PostgreSQL test, I sent the same notification four times in parallel. The system credited the order once, taking the demo balance from 5 to 9 lessons. [See the test results](PAYMENT-INTEGRATION.md#repeated-notifications-checked-again-in-december-2026)
+## See it in 77 seconds
 
-![Lake Baikal and a solved exercise from the punctuation lesson](media/cover.png)
+https://github.com/user-attachments/assets/6cbdc009-6b2d-452c-9d75-d1248bed1cae
 
-[Visit the school in English](https://baikalstudy.ru/?lang=en) · [Русская версия](https://baikalstudy.ru/) · [Read the walkthrough](WALKTHROUGH.md) · [View screenshots](GALLERY.md)
+No sound. [Download the video](https://github.com/vulandaev/baikal-academy-case-study/raw/main/media/walkthrough-720p.mp4) (MP4, 1280 × 720, 3 MB) if it doesn't play here.
+
+<details>
+<summary>Read the text version</summary>
+
+| Time | On screen |
+|---|---|
+| 0:00 | A Russian sentence asks where the comma goes. The cursor picks a gap, a small seal swims into it, and the answer is confirmed with an explanation. |
+| 0:07 | The English home page shows Lake Baikal. The **Winter** button freezes the lake, and the language button switches the page to Russian. |
+| 0:16 | On the price page, choosing Grade 6 and a group shows 800 ₽ for a 50-minute lesson. |
+| 0:26 | On a phone-sized screen, a parent enters an incomplete number. The page scrolls to the field and explains the problem. The other fields are still filled in. After the correction, one request is accepted. |
+| 0:40 | The same request appears in the staff workspace, followed by a week of scheduled lessons. |
+| 0:52 | An illustrated example shows two identical payment notifications. The first changes the balance from 2 lessons to 6. The second changes nothing. |
+| 1:04 | The lesson explanation returns, then the address: baikalstudy.ru. |
+
+</details>
+
+[How the video was made](WALKTHROUGH.md#how-it-was-made) · [Visit the school in English](https://baikalstudy.ru/?lang=en) · [Русская версия](https://baikalstudy.ru/)
 
 ## One payment, one credit
+
+**What happens if four payment notifications arrive at once?** In a local PostgreSQL test, I sent the same notification four times in parallel. The system credited the order once, taking the demo balance from 5 to 9 lessons. [See the test results](PAYMENT-INTEGRATION.md#repeated-notifications-checked-again-in-december-2026)
 
 A payment provider may send a notification again if it misses the acknowledgment. A family that paid for four lessons should receive exactly four, however many times that message arrives.
 
