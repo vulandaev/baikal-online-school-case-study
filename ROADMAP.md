@@ -8,7 +8,7 @@ This page separates what is delivered from known boundaries and possible future 
 
 | Area | Delivered |
 |---|---|
-| Public site | RU/EN content, inquiry workflow, legal reference pages, responsive layout |
+| Public site | RU/EN content, mini-lesson, prices by grade, inquiry workflow, legal reference pages, responsive layout |
 | Staff operations | Administrator and permission-scoped teacher workspaces |
 | Intake | Atomic student registration with first enrollment; linking of existing students |
 | Lessons | Individual and group scheduling, attendance, completion, cancellation, and rescheduling |
@@ -21,6 +21,7 @@ This page separates what is delivered from known boundaries and possible future 
 
 ## Delivered with boundaries
 
+- A mini-lesson with two topics, not a placement test or a course.
 - Installable PWA presentation, without offline workflows.
 - Public RU/EN localization, with staff workflows primarily in Russian.
 - A domain-specific allocator, without general partial coverage, automatic repricing, or refunds.
@@ -32,7 +33,7 @@ This page separates what is delivered from known boundaries and possible future 
 |---|---|
 | Test automation and CI | Make the regression suite easy to run consistently, including in CI |
 | Observability | Better event timing, release correlation, and safe diagnostics |
-| Physical-device testing | Extend browser coverage beyond viewport and touch emulation |
+| Physical-device testing | Add a physical iPhone; so far one Android phone has been checked with a local build |
 | Recovery preparation | Exercise more of the configuration, role, and infrastructure recovery path |
 | Provider reconciliation | Evaluate provider fee and settlement records without duplicating expense entries |
 | Financial extensions | Review internal adjustments and broader allocation needs as separate releases |

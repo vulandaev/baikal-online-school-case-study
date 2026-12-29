@@ -60,14 +60,24 @@ Source code, database schema, and external configuration changes are separate sc
 
 A successful Git push doesn't mean the release is deployed. A release counts as accepted only after the deployment is confirmed and read-only checks pass for the service and both staff workspaces.
 
-For the payment receipt release (`076d05f`), I confirmed the successful deployment, the running service, both staff workspaces, and the existing operational views. A real payment with an automatic tax receipt was verified separately afterward.
+For the payment receipt release, I confirmed the successful deployment, the running service, both staff workspaces, and the existing operational views. A real payment with an automatic tax receipt was verified separately afterward.
+
+### The December 28, 2026 release
+
+This release brought the redesigned public site, the mini-lesson and the new request form. It had no database migration.
+
+- The approved version was tested, built on Node.js 22 and backed up before publication.
+- After deployment, nine pages for families were checked in Russian and English against the approved build. One mini-lesson exercise was completed on the live site.
+- No test request was sent to the live school. The form had been checked locally with invented data.
+- A fresh check of the staff workspaces and the request form in production hasn't been recorded for this release yet. The staff results above belong to the payment receipt release.
 
 ## Backup validation
 
-A logical backup was restored into an isolated, temporary PostgreSQL 18 instance. The check covered the dump format, restore errors, expected schema objects, data fidelity, and technical integrity. The temporary instance was removed afterward.
+Before the December 28 release, a logical backup was restored into an isolated, temporary PostgreSQL 18 instance. The restore finished without errors, and row counts in all 15 tables matched the backup. The temporary instance was removed afterward.
 
 What this does and doesn't prove:
 
+- Matching row counts compare the restored copy with the backup file. They aren't a row-by-row comparison with the live database.
 - A successful logical restore doesn't prove recovery from every physical backup.
 - A logical dump doesn't necessarily include global roles and all privileges.
 - A backup reflects the state at capture time, not later schema changes.

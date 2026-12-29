@@ -6,7 +6,7 @@
 
 This document describes implemented safeguards at a conceptual level. It is not a penetration-test report or a compliance certification, and it doesn't claim that no vulnerabilities remain.
 
-The production application is a live school service. This repository contains no source code, credentials, or student information, and it doesn't authorize any testing of that service.
+The production application is a live school service. This repository contains no application source code, credentials, or student information, and it doesn't authorize any testing of that service.
 
 ## Implemented safeguards
 

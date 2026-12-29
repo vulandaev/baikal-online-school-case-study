@@ -6,7 +6,7 @@
 
 Baikal Online School is an operational application for one school. It combines a public website with authenticated administrator and teacher workspaces. A student record is an operational entity, not a student login account.
 
-This document describes production release `076d05f` (December 2026).
+This document describes the version released on December 28, 2026.
 
 ## System context and application structure
 
@@ -31,14 +31,12 @@ flowchart TB
     DB[("Managed PostgreSQL")]
     Provider["Robokassa hosted checkout"]
     Fiscal["Provider-generated tax receipts"]
-    Mirror["Optional inquiry mirror"]
     Staff --> StaffPages
     Staff -.->|"Shares payment link"| Buyer
     Buyer --> Public
     Buyer -->|"Pays"| Provider
     Provider -->|"Signed payment notification"| API
     Provider --> Fiscal
-    API --> Mirror
     Pool --> DB
 ```
 
@@ -69,7 +67,7 @@ Server Components can read through the pool directly; not every server-rendered 
 
 - Robokassa, a Russian payment gateway, hosts checkout and sends signed payment notifications.
 - The payment provider generates tax receipts from line items the application sends.
-- An optional inquiry mirror receives new inquiries on a best-effort basis after the primary database write.
+- The code can still copy new inquiries to a spreadsheet after the database write. The school no longer uses this option.
 - The source code lives in a private GitHub repository, and Timeweb Cloud App Platform builds and hosts the application.
 
 The application doesn't integrate directly with a tax authority, and it doesn't send payment links by email.
@@ -95,6 +93,10 @@ Public pages are available in Russian and English. Middleware reads the language
 
 Client-side language state is reconciled with the server. English versions of legal pages are labeled as reference translations. Staff workflows are primarily in Russian.
 
+## Mini-lesson
+
+The mini-lesson is a Client Component on the home page. Its sentences, answers and explanations ship with the page, and progress lives in component state. It has no API route, stores nothing and sends no answers. A `#lesson` link opens it directly. Pricing and the request form don't depend on it. See the [family journey](FAMILY-JOURNEY.md#1-try-a-lesson).
+
 ## Scheduling design
 
 Staff enter school wall-clock times. The server interprets them in the school's time zone (`Asia/Irkutsk`), and PostgreSQL determines the stored absolute instant.
@@ -117,7 +119,6 @@ Keeping them separate prevents the same money from being counted twice. See [Dat
 
 - **Monolith.** One deployment keeps releases and transactional coordination manageable at the school's current scale.
 - **Explicit SQL instead of an ORM.** It gives direct control over locks and financial invariants, at the cost of more domain-specific persistence code.
-- **Best-effort inquiry mirror.** The mirror is not a durable integration queue.
 - **No offline mode.** PWA metadata supports an installable public presentation, but there is no service-worker-based offline operation.
 - **No large-scale load testing.** Behavior beyond the school's current usage has not been measured.
 

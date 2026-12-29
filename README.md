@@ -1,182 +1,91 @@
-# Baikal Online School
+# Baikal Online School — Engineering Case Study
 
-**A production operations platform for a small online school: inquiries, enrollment, scheduling, attendance, lesson balances, and online payments in one Next.js and PostgreSQL application.**
+**Vladimir Ulandaev** · Full-Stack Developer · Denver, CO · [LinkedIn](https://www.linkedin.com/in/vladimir-ulandaev/) · [GitHub](https://github.com/vulandaev)<br>
+**Stack** · Next.js 15, React 19, Node.js 22, PostgreSQL 18, JavaScript, SQL, CSS
 
-**Vladimir Ulandaev** · Full-Stack Developer | Product Engineer · Denver, Colorado, United States
+I built this platform for my mother, who teaches Russian. Families can try a lesson, compare prices, and request a consultation in English or Russian. The platform also supports enrollment, scheduling, attendance tracking, and prepaid lesson management through dedicated teacher and administrator dashboards.
 
-[GitHub](https://github.com/vulandaev) · [LinkedIn](https://www.linkedin.com/in/vladimir-ulandaev/) · [Live platform](https://baikalstudy.ru)
+**[Try the mini-lesson](https://baikalstudy.ru/?lang=en#lesson)** · [Watch the 77-second walkthrough](media/walkthrough-720p.mp4) (silent MP4, 3 MB) · [Run the code example](examples/lesson-credit/README.md)
 
-> **Status:** Live in production at one online school, with separate administrator and teacher workspaces. During production acceptance, a real payment produced the expected lesson credit and an automatic tax receipt.
+**What happens if four payment notifications arrive at once?** In a local PostgreSQL test, I sent the same notification four times in parallel. The system credited the order once, taking the demo balance from 5 to 9 lessons. [See the test results](PAYMENT-INTEGRATION.md#repeated-notifications-checked-again-in-december-2026)
 
-- **My role:** Product author and AI-assisted full-stack developer. I defined the requirements and business rules, shaped the architecture together with AI tools, organized testing, and controlled releases and production acceptance.
-- **Stack:** JavaScript · Next.js 15 (App Router) · React 19 · Node.js 22 · PostgreSQL 18 · SQL and PL/pgSQL · CSS
-- **Integrations:** Robokassa hosted checkout (a Russian payment gateway) with provider-generated tax receipts
-- **Scope:** 24 pages · 44 HTTP handlers in 40 API route modules · 15 database tables · 41 top-level test scripts
-- **Tests:** 987/987 offline regression tests in one release; 213/213 targeted offline tests and 35/35 PostgreSQL integration test groups in another (results are per release, not cumulative)
+![Lake Baikal and a solved exercise from the punctuation lesson](media/cover.png)
 
-This repository is a written case study. The application source code and operational data are private.
+[Visit the school in English](https://baikalstudy.ru/?lang=en) · [Русская версия](https://baikalstudy.ru/) · [Read the walkthrough](WALKTHROUGH.md) · [View screenshots](GALLERY.md)
 
-## The problem
+## One payment, one credit
 
-A small online school handled inquiries, enrollment, scheduling, payment requests, and payment tracking across separate manual tools. That made it easy to create duplicate requests, lose track of enrolled students, make scheduling mistakes, and interpret the same money in two different ways.
+A payment provider may send a notification again if it misses the acknowledgment. A family that paid for four lessons should receive exactly four, however many times that message arrives.
 
-Baikal Online School brings those workflows into one system while keeping four things strictly separate: lesson units, confirmed payments, delivered services, and the allocation of payments to services.
+1. The server checks the signature, amount, and order.
+2. A transaction records the payment, marks the order paid, and updates the lesson balance. If a step fails, the transaction rolls back.
+3. On a retry, the server checks the saved payment details before acknowledging the notification. A matching retry leaves the balance unchanged.
+4. PostgreSQL unique indexes prevent duplicate credits for the same order.
 
-## What the product does
+I tested two orders on a local copy of the released application with a temporary PostgreSQL database, synthetic data, and the provider integration in test mode.
 
-- Public site in Russian and English with recoverable submissions and duplicate protection for the same inquiry operation.
-- Administrator workspace and a permission-scoped teacher workspace.
-- Atomic student registration: the student and the first enrollment are created together or not at all.
-- Individual and group lessons, saved attendance, and lesson-unit balances.
-- Scheduling in the school's time zone with a 24-hour date and time picker.
-- Server-priced payment requests, signed payment notifications, and tax receipt line items.
-- Separate tracking of payments received, delivered services, expenses, advances, and allocations.
+| Delivery pattern | Responses | Lesson balance |
+|---|---|---|
+| Three copies in sequence | Three HTTP 200 responses | 2 → 6 → 6 → 6 |
+| Four copies at once, separate order | Three HTTP 200 responses and one HTTP 503 | 5 → 9 |
 
-## Product screenshots
+The server returned 503 while another transaction held the order lock. This leaves the provider free to retry. I didn't verify the provider's retry schedule.
 
-Selected views from the public site and isolated local QA. Staff records, lesson balances, and future lesson dates are synthetic; mobile views were captured with an emulated viewport.
+![First order with demo data. Two lessons before payment, six after the first notification, still six after a retry.](media/lesson-credit-check.webp)
 
-Internal staff workflows are currently localized for the operating school team. Some screens are shown in Russian to demonstrate enrollment controls, teaching assignments, scheduling, and balance review; all walkthrough captions are in English.
+[How payments work](PAYMENT-INTEGRATION.md) · [Run a standalone SQLite example](examples/lesson-credit/README.md)
 
-### Public programs and pricing
+## A form that shows what went wrong
 
-![English landing-page pricing section with individual and group lesson options](screenshots/product/public-landing-pricing.png)
+In WebKit, the engine behind Safari, moving focus to an invalid field didn't always bring it into view. A parent could tap **Submit request** and see nothing change. The form now scrolls to the field, its label and the message, and keeps everything already entered.
 
-The landing page explains the available programs and lesson formats before a visitor starts an inquiry. These are public catalog prices, not school revenue or customer transactions.
+![Mobile request form with an incomplete phone number and an error message, then the corrected number with the other fields still filled in](media/mobile-form-recovery.webp)
 
-### 24-hour school-time scheduling
+I checked the fix across screen widths, languages and text sizes in WebKit and Chrome, then on my own Android phone. I haven't tested it on a physical iPhone. [More on the family's path](FAMILY-JOURNEY.md)
 
-![Open calendar beside 24-hour lesson scheduling controls in the teacher workspace](screenshots/product/lesson-scheduling.png)
-
-A shared calendar and separate hour/minute selectors make school time explicit. Teachers can review scheduled lesson counts and balance warnings alongside the lesson form.
-
-<details>
-<summary>Explore enrollment, attendance, intake, and mobile views</summary>
-
-### Admin enrollment management
-
-![Administrator enrollment table with teaching assignments, status controls, and synthetic balances](screenshots/product/admin-enrollment-management.png)
-
-Administrators manage teaching assignments and enrollment status beside scheduling controls. Intentionally long synthetic names also show how the table handles wrapping.
-
-### Teacher workspace
-
-![Teacher view of assigned individual and group enrollments with lesson planning controls](screenshots/product/teacher-workspace.png)
-
-Teachers work with their assigned individual and group enrollments. The view keeps lesson balances, scheduled counts, and planning controls together.
-
-### Consultation intake
-
-![English consultation form showing program, preferred lesson format, comments, and consent](screenshots/product/consultation-intake.png)
-
-This selected section of the public form collects program and format preferences, comments, and consent. Contact fields and customer submissions are not shown.
-
-### Attendance and balance review
-
-![Group attendance review with synthetic participants and a balance warning before completion](screenshots/product/attendance-balance-review.png)
-
-Staff review each participant's attendance and the lesson-unit impact before completion. A warning highlights insufficient lesson credit without changing the existing completion rules.
-
-### Responsive enrollment cards
-
-<img src="screenshots/product/mobile-enrollment.png" alt="Mobile enrollment card with status, synthetic lesson balance, warning, and scheduling controls" width="390">
-
-On a mobile-sized viewport, enrollment information becomes a readable card with the same status, balance, and scheduling controls. This is a browser viewport capture, not a claim of physical-device QA.
-
-</details>
-
-For payment requests, callbacks, and the financial ledger, see the [payment integration case study](PAYMENT-INTEGRATION.md).
-
-## Engineering highlights
-
-- **Idempotent payment callbacks.** Valid notifications post invoice confirmation, lesson credit, and the accounting record in one PostgreSQL transaction. A matching retry verifies the saved result without another credit; a concurrent request may receive HTTP 503 while the transaction gate is busy.
-- **Concurrency-safe lesson completion.** Ordered row locks, advisory locks, and unique constraints keep two completions from debiting the same lesson/enrollment pair twice or consuming the same paid lesson unit. Lesson status, attendance, debit, and financial records commit or roll back together.
-- **Immutable pricing.** Each invoice freezes its price basis, quantity, and total at creation. Application arithmetic uses integer minor units, so totals reconcile exactly, and catalog changes never rewrite an existing invoice.
-- **Atomic registration.** The student record, enrollment, inquiry update, and activity history are written in a single transaction.
-- **Recoverable submissions.** A client-side operation ID lets a retry after a lost response recover the original inquiry, without persisting personal form data. Recovery depends on keeping that ID in browser storage; legitimate new inquiries remain allowed.
-- **Controlled releases.** Each release ships from an isolated candidate with an approved file list. Rollback is a reviewed revert that leaves live data untouched.
-
-Each highlight is covered in the [engineering case studies](ENGINEERING-CHALLENGES.md).
-
-## How I built it
-
-I built Baikal Online School with AI-assisted development as my working method, from the first version to production.
-
-- **Initially:** I worked with ChatGPT and assembled the application in Visual Studio Code. I manually created files for the generated JavaScript pages and components, integrated them, ran the app, checked the results, and drove the fixes.
-- **Since then:** I've worked mainly with AI coding agents, primarily OpenAI Codex, along with Claude Code and Google Antigravity. I use ChatGPT, Claude, and Google Gemini for analysis and reviews.
-
-AI tools generated substantial portions of the implementation and supported syntax checks and much of the code-level review. I remained accountable for integration and release outcomes; this does not imply that I manually wrote all the code or reviewed every line. My part of the work:
-
-- Initiating the product and defining its concept, functional requirements, and business rules.
-- Architecture and data-model decisions, designed together with AI tools.
-- Evaluating proposed technical solutions against the school's actual needs.
-- Finding functional, logic, and UX defects, and turning real-world use into new requirements.
-- Organizing automated and manual testing, and requesting independent technical reviews and re-reviews.
-- Coordinating several AI coding assistants on one codebase.
-- Release control and production acceptance, including real payments, lesson crediting, and automatic tax receipts.
-
-**Tools:** Visual Studio Code · OpenAI Codex · Claude Code · Google Antigravity · ChatGPT · Claude · Google Gemini · Git and GitHub · PowerShell
-
-## Architecture
+## How the parts connect
 
 ```mermaid
-flowchart TB
-    Staff["School staff"]
-    Buyer["Student or parent"]
-    subgraph APP["Single Next.js application"]
-        Public["Public RU/EN pages"]
-        StaffPages["Staff pages (Server Components)"]
-        Forms["Staff forms (Client Components)"]
-        API["HTTP route handlers"]
-        Domain["Domain modules"]
-        Pool["PostgreSQL connection pool"]
-        Public --> API
-        StaffPages --> Forms
-        Forms --> API
-        StaffPages -->|"Server-side reads"| Pool
-        API --> Domain
-        Domain --> Pool
-    end
-    DB[("Managed PostgreSQL")]
-    Provider["Robokassa hosted checkout"]
-    Fiscal["Provider-generated tax receipts"]
-    Mirror["Optional inquiry mirror"]
-    Staff --> StaffPages
-    Staff -.->|"Shares payment link"| Buyer
-    Buyer --> Public
-    Buyer -->|"Pays"| Provider
-    Provider -->|"Signed payment notification"| API
-    Provider --> Fiscal
-    API --> Mirror
-    Pool --> DB
+flowchart LR
+    Family["Family"] --> Site["Public site<br>lesson, prices, request"]
+    Staff["Teacher and administrator"] --> Workspace["Staff workspace<br>enrollment, schedule, attendance"]
+    Site --> Rules["Server-side rules"]
+    Workspace --> Rules
+    Rules <--> DB[("PostgreSQL")]
+    Family -->|pays| Checkout["Provider's checkout page"]
+    Checkout -->|signed notification| Rules
 ```
 
-One Next.js deployment with domain modules and explicit PostgreSQL transactions, not microservices. See [Architecture](ARCHITECTURE.md) for details.
+It is one Next.js application, so a request, an enrollment and a payment can share one database and its transactions. A request doesn't start a payment. The teacher and the family agree on the program, schedule and number of lessons first.
 
-## Testing
+## How I released the redesign
 
-Results are recorded per release. Test sets overlap between releases, so the numbers are not cumulative.
+The new public site went live on December 28, 2026.
 
-| Release | Result |
+| Before release | Result |
 |---|---|
-| Balance and responsive UI (`e731d1a`) | 987/987 offline regression tests |
-| Payment receipts (`076d05f`, production release) | 213/213 targeted offline tests · 35/35 PostgreSQL integration test groups |
+| Offline checks | 1,221 of 1,221 passed |
+| Browser scenarios in Chrome | 61 of 61 passed |
+| Form and price layout combinations | 360 of 360 in WebKit and the same 360 in Chrome |
+| Database backup | Restored in isolation. Row counts matched the backup in all 15 tables. |
 
-A *PostgreSQL integration group* is a scenario run against a real PostgreSQL database with several assertions. Browser groups are a separate measure. Releases also went through release-specific browser QA, a production build check, and production acceptance. See [Testing](TESTING.md) for all releases and known limitations.
+After deployment, the home page, four program pages, and four information and legal pages matched the approved build in both languages. The test suites overlap, so I report each result separately. [Testing](TESTING.md) explains what each one covers and what it doesn't.
 
-## Documentation
+## My role
 
-| Document | Focus |
+I worked with the teacher to define the enrollment and payment rules, chose what to ship, and tested the workflows on a computer and my Android phone. Claude Code and OpenAI Codex generated much of the implementation under my direction. I reviewed the results and requested fixes when the behavior didn't match the school's rules.
+
+On an earlier release, I verified a real payment in production from checkout through lesson credit and the tax receipt.
+
+## Read more
+
+| Page | What you'll find |
 |---|---|
-| [Architecture](ARCHITECTURE.md) | Application boundaries and technical choices |
-| [Database](DATABASE.md) | Data model, lesson lifecycle, and integrity mechanisms |
-| [Payment integration](PAYMENT-INTEGRATION.md) | Pricing, callbacks, accounting, and tax receipts |
-| [Engineering case studies](ENGINEERING-CHALLENGES.md) | Eight problems, their solutions, and trade-offs |
-| [Testing](TESTING.md) | Release results, metrics, and known limitations |
-| [Deployment](DEPLOYMENT.md) | Release workflow, rollback, and backup validation |
-| [Security](SECURITY.md) | Safeguards and responsible reporting |
-| [Roadmap](ROADMAP.md) | Delivered scope and future work |
+| [Family journey](FAMILY-JOURNEY.md) | From the mini-lesson to the first scheduled class |
+| [Engineering challenges](ENGINEERING-CHALLENGES.md) | Nine problems, decisions and trade-offs |
+| [Payment integration](PAYMENT-INTEGRATION.md) | Pricing, notifications and tax receipts |
+| [Architecture](ARCHITECTURE.md) and [database](DATABASE.md) | Application boundaries, data model and lesson lifecycle |
+| [Testing](TESTING.md) and [deployment](DEPLOYMENT.md) | Results by release, limits, backup and rollback |
+| [Security](SECURITY.md) and [roadmap](ROADMAP.md) | Safeguards, reporting and what comes next |
 
-## Scope
-
-This is a single-school MVP. A student and parent portal, offline mode, and multi-school operation are not implemented, and the system has not been load-tested at large scale.
+The application's source code and school records are private. This repository contains the written case study, demo images and one standalone example. The platform serves a single school and hasn't been load-tested.

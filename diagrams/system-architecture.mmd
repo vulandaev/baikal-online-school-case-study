@@ -18,12 +18,10 @@ flowchart TB
     DB[("Managed PostgreSQL")]
     Provider["Robokassa hosted checkout"]
     Fiscal["Provider-generated tax receipts"]
-    Mirror["Optional inquiry mirror"]
     Staff --> StaffPages
     Staff -.->|"Shares payment link"| Buyer
     Buyer --> Public
     Buyer -->|"Pays"| Provider
     Provider -->|"Signed payment notification"| API
     Provider --> Fiscal
-    API --> Mirror
     Pool --> DB

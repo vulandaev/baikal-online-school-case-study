@@ -1,0 +1,7 @@
+{
+  "name": "lesson-credit-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "demo": "node demo.mjs", "test": "node --test" }
+}

@@ -2,9 +2,9 @@
 
 [Back to the case study](README.md)
 
-Eight problems from building and running Baikal Online School. Each case covers what went wrong or could go wrong, the solution that shipped, how it was validated, and the trade-offs. The application is a single Next.js app backed by PostgreSQL.
+Nine problems from building and running Baikal Online School. Each case covers what went wrong or could go wrong, the solution that shipped, how it was validated, and the trade-offs. The application is a single Next.js app backed by PostgreSQL.
 
-**My role in these cases:** I defined the requirements and business rules, evaluated the approaches the AI coding agents proposed, organized the testing, and made the release decisions. AI coding tools generated substantial portions of the implementation and supported code-level reviews; I integrated the work and remained accountable for release outcomes. Test counts come from release test reports in the private repository.
+**My role in these cases:** I defined the requirements and business rules, evaluated the approaches the AI coding agents proposed, organized the testing, and made the release decisions. AI coding tools generated substantial portions of the implementation and supported code-level reviews; I integrated the work and remained accountable for release outcomes. I worked mainly with OpenAI Codex and Claude Code, and used ChatGPT, Claude and Google Gemini for analysis and reviews. I didn't write all the code by hand or review every line. Test counts come from release test reports in the private repository.
 
 ## 1. Atomic student registration and initial enrollment
 
@@ -76,7 +76,7 @@ Safeguards:
 
 ### Validation
 
-Atomic intake release (`307ea50`): 353/353 offline tests across 12 selected suites, 31/31 PostgreSQL integration test groups, 8/8 Chrome browser groups, six browser-driven SQL cross-checks, and a successful build on Node.js 22. Browser checks confirmed that a new student appears immediately and that navigation works without logging in again.
+Atomic intake release: 353/353 offline tests across 12 selected suites, 31/31 PostgreSQL integration test groups, 8/8 Chrome browser groups, six browser-driven SQL cross-checks, and a successful build on Node.js 22. Browser checks confirmed that a new student appears immediately and that navigation works without logging in again.
 
 ### Trade-offs
 
@@ -111,14 +111,13 @@ A busy state blocks repeated clicks and submissions. With the saved operation ID
 
 ### Validation
 
-Public lead recovery release (`de5d5cb`): 271/271 combined targeted offline tests across seven selected files, 26/26 PostgreSQL integration test groups, 8/8 mobile Chrome groups, and a successful build. The scenarios included changed retries, concurrent requests, and separate inquiries that share contact details.
+Public lead recovery release: 271/271 combined targeted offline tests across seven selected files, 26/26 PostgreSQL integration test groups, 8/8 mobile Chrome groups, and a successful build. The scenarios included changed retries, concurrent requests, and separate inquiries that share contact details.
 
 ### Trade-offs
 
 - Recovery keeps the submission's identity, not its personal data, so users may need to re-enter the form.
 - Recovery depends on browser storage being available.
 - Rate limits still apply to retries.
-- The optional inquiry mirror is best-effort and can delay the response.
 
 ## 3. Concurrent lesson completion and financial allocation
 
@@ -148,7 +147,7 @@ If a financial write fails before commit, related completion writes roll back to
 
 ### Validation
 
-Balance and responsive UI release (`e731d1a`): 987/987 tests across 35 files in the full available offline regression run. Its PostgreSQL test set includes 25 scenario groups covering concurrent completion, duplicate-allocation rejection, late credit, and rollback. Three identity/schema groups also passed. Those independent SQL results were retained after source checks confirmed the covered server code was unchanged; four browser SQL-check groups were repeated after UI polish.
+Balance and responsive UI release: 987/987 tests across 35 files in the full available offline regression run. Its PostgreSQL test set includes 25 scenario groups covering concurrent completion, duplicate-allocation rejection, late credit, and rollback. Three identity/schema groups also passed. Those independent SQL results were retained after source checks confirmed the covered server code was unchanged; four browser SQL-check groups were repeated after UI polish.
 
 ### Trade-offs
 
@@ -173,7 +172,9 @@ The sequence diagram is in [Payment integration](PAYMENT-INTEGRATION.md#processi
 
 ### Validation
 
-Payment receipt release (`076d05f`): 213/213 targeted offline tests and 35/35 PostgreSQL integration test groups, covering callback replay, concurrent delivery, posting failure, and a lost commit response. In production, I verified a real payment, including the lesson credit, the resulting balance, and the automatic tax receipt.
+Payment receipt release: 213/213 targeted offline tests and 35/35 PostgreSQL integration test groups, covering callback replay, concurrent delivery, posting failure, and a lost commit response. In production, I verified a real payment, including the lesson credit, the resulting balance, and the automatic tax receipt.
+
+In December 2026, I repeated the check on the released version with demo data and test mode. Three identical notifications moved the balance from 2 to 6 once. Four simultaneous copies for another order produced one credit; one of them received HTTP 503. The [payment page](PAYMENT-INTEGRATION.md#repeated-notifications-checked-again-in-december-2026) lists the steps, and a [small runnable example](examples/lesson-credit/README.md) shows the idea on its own.
 
 ### Trade-offs
 
@@ -263,7 +264,7 @@ Calendar testing included 18 PostgreSQL integration test groups, 8 Chromium and 
 
 ### Trade-offs
 
-A custom picker adds accessibility and maintenance work. Formal Safari/macOS and physical iOS/Android QA is not documented in the retained release evidence.
+A custom picker adds accessibility and maintenance work. It hasn't been formally tested in Safari on macOS or on physical phones.
 
 ## 8. Controlled production releases and backup validation
 
@@ -281,18 +282,40 @@ Releases follow a gated process that I control:
 - A release counts as deployed only after the deployed version, service health, and read-only smoke checks are confirmed.
 - Rollback is a reviewed revert commit, with no history rewriting or force-push. It keeps the live database, including payments and attendance recorded after the release.
 
-To check recoverability, a logical backup was restored into an isolated, temporary PostgreSQL instance and checked for restore errors, expected schema objects, data fidelity, and integrity.
+To check recoverability, I had a fresh logical backup restored into an isolated, temporary PostgreSQL instance before the December 28 release.
 
 The release workflow diagram is in [Deployment](DEPLOYMENT.md#release-workflow).
 
 ### Validation
 
-The backup restore passed its checks. The payment receipt release went through this process and was accepted in production.
+The backup restored without errors, and row counts in all 15 tables matched it. The payment receipt release went through this process and was accepted in production. The December 28 release followed it too, and its public pages were checked in both languages after deployment. A fresh production check of the staff workspaces hasn't been recorded yet.
 
 ### Trade-offs
 
 - One logical restore doesn't prove every recovery path. Physical backups, database roles, and full infrastructure recovery haven't been exercised.
 - Release checks run locally rather than in a CI pipeline.
+
+## 9. Showing the error on a small screen
+
+### Problem
+
+On a phone, the submit button sits far below the phone number field. The form moved focus to the first invalid field, which should have been enough. In WebKit, focus could move without bringing the field into view. A parent would tap the button and see no reason why nothing happened.
+
+### Solution
+
+- The form focuses the invalid field without letting the browser scroll, then scrolls to the whole block: label, field and message.
+- The message says what to check, not only that the number is wrong.
+- Nothing already entered is cleared. The grade, program, format, name and comment stay in place.
+- On a 320-pixel screen, the price cards stack so the ruble sign no longer slides under the radio button.
+
+### Validation
+
+A test matrix covered 360 combinations of width, language, text size and scenario. All 360 passed in WebKit, and the same 360 passed in Chrome. On my Android phone, with a local build and invented data, I saw the error, corrected the number and submitted one request. In a separate local run, the temporary database held exactly one request after the correction.
+
+### Trade-offs
+
+- The page controls its own scrolling here, so the behavior needs a browser check whenever the form layout changes.
+- WebKit on a computer isn't an iPhone. A physical iPhone hasn't been tested.
 
 ---
 

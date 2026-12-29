@@ -156,7 +156,7 @@ The provider preview used synthetic invoices without a database connection and c
 
 ## Validation
 
-Payment receipt release (`076d05f`):
+### Payment receipt release
 
 - 213/213 targeted offline tests passed.
 - 35/35 PostgreSQL integration test groups passed.
@@ -164,9 +164,26 @@ Payment receipt release (`076d05f`):
 - A provider preview confirmed the line items for both tested quantities.
 - In production, I verified a real payment for one group lesson, including the automatic tax receipt and the expected enrollment balance. A later administrator review confirmed consistent financial-summary results.
 
+### Repeated notifications, checked again in December 2026
+
+I ran the released version locally with a temporary PostgreSQL database, an invented student and the integration in test mode. No real payment was involved.
+
+| Step | Reply | Lesson balance |
+|---|---|---:|
+| Payment request created | — | 2 |
+| First notification | HTTP 200 | 6 |
+| Same notification again | HTTP 200 | 6 |
+| Same notification a third time | HTTP 200 | 6 |
+
+The database held one credit and one accounting receipt. For a second order, I sent four identical notifications at once. Three received HTTP 200 and one received HTTP 503 because the order was busy. The balance rose from 5 to 9, once.
+
+The [lesson credit example](examples/lesson-credit/README.md) shows the same idea in a small program you can run.
+
+### What the checks cover
+
 Automated checks cover supported course and format combinations, quantity handling, exact amounts, encoding, signatures, tampering, legacy invoices, transaction rollback, and repeated or concurrent notifications.
 
-Production acceptance was a workflow-level check. It did not independently verify the raw ResultURL delivery log, unique underlying financial rows for that transaction, receipt delivery timing and channel, or income visibility in the separate tax application. Tax treatment of package prepayments was not confirmed: a multi-lesson preview proves itemization transport, not tax correctness. See [Known limitations](TESTING.md#known-limitations).
+Production acceptance of the payment receipt release was a workflow-level check. It did not independently verify the raw ResultURL delivery log, unique underlying financial rows for that transaction, receipt delivery timing and channel, or income visibility in the separate tax application. Tax treatment of package prepayments was not confirmed: a multi-lesson preview proves itemization transport, not tax correctness. See [Known limitations](TESTING.md#known-limitations).
 
 No receipts, QR codes, transaction IDs, signed URLs, or financial totals are published.
 
