@@ -34,7 +34,7 @@ The grade, program and format carry over into the form. If the phone number is i
 
 *Demo data. The number uses a range reserved for fictional use.*
 
-Phone numbers are stored with their country code. An earlier version of the form assumed Russian numbers and could reshape a foreign one, so I replaced that behavior in the form, on the server and in the staff workspace.
+Phone numbers are stored with their country code. An earlier version of the form assumed all phone numbers were Russian and could incorrectly reformat international numbers. I defined the requirements for the fix across the form, server, and staff workspace.
 
 | Where I checked the form | Data | What it showed |
 |---|---|---|

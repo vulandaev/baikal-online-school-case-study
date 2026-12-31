@@ -3,7 +3,7 @@
 **Vladimir Ulandaev** · Product Owner | AI-Assisted Full-Stack Development · Denver, CO · [LinkedIn](https://www.linkedin.com/in/vladimir-ulandaev/) · [GitHub](https://github.com/vulandaev)<br>
 **Stack** · Next.js 15, React 19, Node.js 22, PostgreSQL 18, JavaScript, SQL, CSS
 
-I built this platform for my mother, who teaches Russian. Families can try a lesson, compare prices, and request a consultation in English or Russian. The platform also supports enrollment, scheduling, attendance tracking, and prepaid lesson management through dedicated teacher and administrator dashboards.
+I launched this platform for my mother, who teaches Russian. Families can try a lesson, compare prices, and request a consultation in English or Russian. The platform also supports enrollment, scheduling, attendance tracking, and prepaid lesson management through dedicated teacher and administrator dashboards.
 
 **[Try the mini-lesson](https://baikalstudy.ru/?lang=en#lesson)** · [Run the code example](examples/lesson-credit/README.md) · [View screenshots](GALLERY.md)
 
