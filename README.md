@@ -1,6 +1,6 @@
 # Baikal Online School — Engineering Case Study
 
-**Vladimir Ulandaev** · Full-Stack Developer · Denver, CO · [LinkedIn](https://www.linkedin.com/in/vladimir-ulandaev/) · [GitHub](https://github.com/vulandaev)<br>
+**Vladimir Ulandaev** · Product Owner | AI-Assisted Full-Stack Development · Denver, CO · [LinkedIn](https://www.linkedin.com/in/vladimir-ulandaev/) · [GitHub](https://github.com/vulandaev)<br>
 **Stack** · Next.js 15, React 19, Node.js 22, PostgreSQL 18, JavaScript, SQL, CSS
 
 I built this platform for my mother, who teaches Russian. Families can try a lesson, compare prices, and request a consultation in English or Russian. The platform also supports enrollment, scheduling, attendance tracking, and prepaid lesson management through dedicated teacher and administrator dashboards.
